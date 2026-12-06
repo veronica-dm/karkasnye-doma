@@ -298,7 +298,7 @@ function displayStep() {
   quiz.querySelector('#quiz-progress').textContent = 'Шаг ' + (step + 1) + ' из ' + quizSteps.length;
   back.hidden = step === 0;
   next.textContent = step === quizSteps.length - 1 ? 'Отправить заявку' : 'Далее';
-  feedback.textContent = previewOnly ? 'Отправка заявок на этой версии сайта пока недоступна.' : '';
+  feedback.textContent = '';
   quizSteps[step].querySelector('summary, input:not([disabled])').focus();
   quiz.scrollTop=0;
 }
