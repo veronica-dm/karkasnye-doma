@@ -98,9 +98,10 @@ if (zoom) {
   function showSlide(next) {
     index = (next + slides.length) % slides.length;
     const slide = slides[index];
+    image.classList.toggle('house-rendering', Boolean(slide.rendering));
     image.src = slide.src;
     image.alt = project.title + ' — ' + slide.label;
-    status.textContent = slide.label + ' · ' + (index + 1) + ' / ' + slides.length;
+    status.textContent = (slide.rendering ? 'Визуализация' : slide.label) + ' · ' + (index + 1) + ' / ' + slides.length;
   }
   document.querySelectorAll('[data-gallery]').forEach(link => {
     link.addEventListener('click', event => {
