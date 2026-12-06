@@ -544,7 +544,6 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
 
 const cookieNotice = document.querySelector('.cookie-notice');
-const cookieSettings = document.querySelector('.cookie-settings');
 const preferenceKey = 'karkasnye-doma:cookie-preference-v2';
 const sessionKey = preferenceKey + ':dismissed';
 function readPreference(storage, key) {
@@ -554,14 +553,7 @@ function rememberPreference(storage, key, value) {
   try { window[storage].setItem(key,value); } catch { /* The choice still applies on this page. */ }
 }
 const savedPreference = readPreference('localStorage',preferenceKey);
-cookieSettings.hidden = false;
 cookieNotice.hidden = ['accept','decline'].includes(savedPreference) || readPreference('sessionStorage',sessionKey) === 'yes';
-let openedFromFooter = false;
-cookieSettings.onclick = () => {
-  openedFromFooter = true;
-  cookieNotice.hidden = false;
-  cookieNotice.querySelector('[data-cookie=accept]').focus();
-};
 cookieNotice.onclick = event => {
   const choice = event.target.closest('[data-cookie]')?.dataset.cookie;
   if (!choice) return;
@@ -570,6 +562,4 @@ cookieNotice.onclick = event => {
     rememberPreference('localStorage',preferenceKey,choice);
   }
   cookieNotice.hidden = true;
-  if (openedFromFooter) cookieSettings.focus();
-  openedFromFooter = false;
 };
