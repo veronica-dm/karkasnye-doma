@@ -72,7 +72,11 @@ test('landing links resolve to journal articles, local film and enquiry handler'
  for (const article of articles) {
   const response = await fetch(base + article);
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /class="article-body"/);
+  const html = await response.text();
+  assert.match(html, /class="article-body"/);
+  const crumbs = html.match(/<nav class="crumbs"[^>]*>(.*?)<\/nav>/s)?.[1];
+  assert.ok(crumbs?.includes('href="/zhurnal/">Статьи</a>'));
+  assert.ok(crumbs.includes('aria-current="page">' + html.match(/<h1>(.*?)<\/h1>/s)[1] + '</span>'));
  }
  assert.equal((await fetch(base + '/zhurnal/missing/')).status, 404);
  const film = await fetch(base + '/project-17.mp4', {method:'HEAD'});
