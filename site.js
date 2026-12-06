@@ -289,21 +289,17 @@ function updateQuizProgress(completed) {
 }
 function displayStep() {
   updateQuizProgress(step);
-  const phoneOnly = pagesBase !== undefined && step === quizSteps.length - 1;
+  const lastStep = step === quizSteps.length - 1;
+  const previewOnly = quizForm.hasAttribute('data-preview-only') && lastStep;
   quizSteps.forEach((field, index) => {
-    field.hidden = field.disabled = index !== step || phoneOnly;
+    field.hidden = field.disabled = index !== step;
   });
-  const call = quiz.querySelector('.pages-call');
-  if (call) call.hidden = !phoneOnly;
-  next.hidden = phoneOnly;
+  next.disabled = previewOnly;
   quiz.querySelector('#quiz-progress').textContent = 'Шаг ' + (step + 1) + ' из ' + quizSteps.length;
   back.hidden = step === 0;
   next.textContent = step === quizSteps.length - 1 ? 'Отправить заявку' : 'Далее';
-  feedback.textContent = '';
-  if (phoneOnly) {
-    updateQuizProgress(quizSteps.length);
-    call.querySelector('a').focus();
-  } else quizSteps[step].querySelector('summary, input:not([disabled])').focus();
+  feedback.textContent = previewOnly ? 'Отправка заявок на этой версии сайта пока недоступна.' : '';
+  quizSteps[step].querySelector('summary, input:not([disabled])').focus();
   quiz.scrollTop=0;
 }
 document.addEventListener('click', event => {
@@ -360,6 +356,7 @@ quizForm.onsubmit = async event => {
     }
   }
   if (step < quizSteps.length - 1) { step++; displayStep(); return; }
+  if (quizForm.hasAttribute('data-preview-only')) return;
   const data = new URLSearchParams(new FormData(quizForm));
   if (!phone.disabled) data.set('phone',formats[quizForm.elements.country.value].prefix+phone.value.replace(/[^+0-9]/g,''));
   data.delete('country');
