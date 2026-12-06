@@ -8,6 +8,10 @@ const output = path.join('.runtime', 'pages' + base);
 mkdirSync(output, {recursive:true});
 const put = (file, data) => writeFileSync(path.join(output, file), data);
 const call = '<p>Заявки на расчёт принимаем по телефону.</p><a class="button" href="tel:'+site.tel+'">'+site.phone+'</a>';
+const endpoint = process.env.PAGES_ENQUIRY_URL && new URL(process.env.PAGES_ENQUIRY_URL);
+if (endpoint && (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash)) {
+  throw Error('PAGES_ENQUIRY_URL must be an HTTPS form endpoint without credentials, query or fragment');
+}
 const origin = new URL(process.env.PAGES_ORIGIN || 'https://veronica-dm.github.io').origin;
 const locations = [];
 function render(route, html) {
@@ -17,7 +21,9 @@ function render(route, html) {
   const folder = path.join(output, route);
   mkdirSync(folder, {recursive:true});
   html = html.replace(/<form class="request"[\s\S]*?<\/form>/g, '<div>'+call+'</div>')
-    .replace('<div class="quiz-actions">', '<div class="pages-call" hidden>'+call+'</div><div class="quiz-actions">')
+    .replace('<form method="post" action="/zayavki/">', endpoint
+      ? '<form method="post" action="'+endpoint.href+'">'
+      : '<form method="post" action="/zayavki/" data-preview-only>')
     .replace(/(["']|&quot;)\/(?!\/)/g, '$1'+base+'/')
     .replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="pages-base" content="'+base+'">');
   writeFileSync(path.join(folder, 'index.html'), html);
