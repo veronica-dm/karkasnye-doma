@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createReadStream, mkdirSync, statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { home, detail, catalog, information, form, page, articleIndex, journalArticle, privacy, enquiryTopics, houses, media, url } from './views.mjs';
+import { home, detail, catalog, information, form, page, articleIndex, journalArticle, privacy, consent, enquiryTopics, houses, media, url } from './views.mjs';
 
 const root=fileURLToPath(new URL('.',import.meta.url));
 const dir=process.env.DATA_DIR || path.join(root,'.runtime');
@@ -76,6 +76,7 @@ const server=http.createServer(async(req,res)=>{
   else if(p==='/stroitelstvo/'||p==='/kontakty/')html=information(p==='/kontakty/');
   else if(p==='/raschet/')html=form(houses.find(h=>String(h.id)===u.searchParams.get('house')),u.searchParams.get('topic'));
   else if(p==='/privacy/')html=privacy();
+  else if(p==='/consent/')html=consent();
   else if(p==='/zhurnal/')html=articleIndex();
   else if (/^\/zhurnal\/[a-z]+\/$/.test(p)) html=journalArticle(p.split('/')[2]);
   if(!html){status=404;html=page('Страница не найдена','<section class="wrap"><h1>Страница не найдена</h1><a href="/proekty/">Перейти в каталог</a></section>');}

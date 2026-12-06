@@ -1,6 +1,6 @@
 import {cpSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
-import {home, detail, catalog, information, form, articleIndex, journalArticle, privacy, houses, site, url} from './views.mjs';
+import {home, detail, catalog, information, form, articleIndex, journalArticle, privacy, consent, houses, site, url} from './views.mjs';
 
 const base = process.env.PAGES_BASE_PATH ?? '/karkasnye-doma';
 if (!/^(\/[a-zA-Z0-9_-]+)*$/.test(base)) throw Error('Invalid PAGES_BASE_PATH');
@@ -36,6 +36,7 @@ render('/kontakty/',information(true));
 render('/stroitelstvo/',information(false));
 render('/zhurnal/',articleIndex());
 render('/privacy/',privacy());
+render('/consent/',consent());
 render('/raschet/',form());
 for (const article of JSON.parse(readFileSync('content/articles.json','utf8'))) {
   render('/zhurnal/'+article.slug+'/',journalArticle(article.slug));

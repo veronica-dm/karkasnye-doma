@@ -77,7 +77,10 @@ test('landing links resolve to journal articles, local film and enquiry handler'
  assert.equal((await fetch(base + '/zhurnal/missing/')).status, 404);
  const film = await fetch(base + '/project-17.mp4', {method:'HEAD'});
  assert.equal(film.headers.get('content-type'), 'video/mp4');
- assert.match(home, /class="request" method="post" action="\/zayavki\/"/);
+ const enquiry = home.match(/<section class="home-enquiry">([\s\S]*?)<\/section>/)[1];
+ assert.match(enquiry, /class="button" href="\/raschet\/\?topic=choose"/);
+ assert.doesNotMatch(enquiry, /href="tel:/);
+ assert.match(await (await fetch(base+'/raschet/')).text(), /class="request" method="post" action="\/zayavki\/"/);
 });
 
 test('quiz enquiry stores its answers and selected house together', async () => {
