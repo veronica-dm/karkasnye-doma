@@ -541,3 +541,45 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (!heading.closest('.project .detail, .privacy-copy') && !heading.children.length && heading.textContent.trim()) appear.observe(heading);
   });
 }
+
+
+const cookieNotice = document.querySelector('.cookie-notice');
+const cookieSettings = document.querySelector('.cookie-settings');
+const preferenceKey = 'karkasnye-doma:map-consent';
+const sessionKey = preferenceKey + ':dismissed';
+function readPreference(storage, key) {
+  try { return window[storage].getItem(key); } catch { return null; }
+}
+function rememberPreference(storage, key, value) {
+  try { window[storage].setItem(key,value); } catch { /* The choice still applies on this page. */ }
+}
+function showMaps(allowed) {
+  for (const map of document.querySelectorAll('iframe[data-map-src]')) {
+    if (allowed) map.src = map.dataset.mapSrc;
+    else map.removeAttribute('src');
+    map.hidden = !allowed;
+    map.previousElementSibling.hidden = allowed;
+  }
+}
+const savedPreference = readPreference('localStorage',preferenceKey);
+showMaps(savedPreference === 'accept');
+cookieSettings.hidden = false;
+cookieNotice.hidden = ['accept','decline'].includes(savedPreference) || readPreference('sessionStorage',sessionKey) === 'yes';
+let openedFromFooter = false;
+cookieSettings.onclick = () => {
+  openedFromFooter = true;
+  cookieNotice.hidden = false;
+  cookieNotice.querySelector('[data-cookie=accept]').focus();
+};
+cookieNotice.onclick = event => {
+  const choice = event.target.closest('[data-cookie]')?.dataset.cookie;
+  if (!choice) return;
+  if (choice === 'close') rememberPreference('sessionStorage',sessionKey,'yes');
+  else {
+    rememberPreference('localStorage',preferenceKey,choice);
+    showMaps(choice === 'accept');
+  }
+  cookieNotice.hidden = true;
+  if (openedFromFooter) cookieSettings.focus();
+  openedFromFooter = false;
+};

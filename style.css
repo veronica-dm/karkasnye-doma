@@ -1035,3 +1035,15 @@ main .editorial .spec-list h3 {
 @media (min-width:1100px) {
  .site-footer {grid-template-columns:1.2fr 1fr 1fr 1fr;}
 }
+
+.cookie-notice {position:fixed;z-index:90;inset:auto var(--pad) max(16px,env(safe-area-inset-bottom)) auto;width:min(380px,calc(100% - 2 * var(--pad)));padding:20px;background:#f4f6f7f5;backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 6px 26px #18242d1a;color:var(--ink);}
+.cookie-notice strong {display:block;padding-right:32px;font-size:20px;letter-spacing:-.04em;}
+.cookie-notice p {margin:8px 0 16px;font-size:14px;line-height:1.45;}
+.cookie-actions {display:flex;gap:8px;}
+.cookie-actions button {flex:1;min-width:0;}
+.cookie-close {position:absolute;top:3px;right:3px;width:44px;height:44px;padding:0;background:transparent;color:inherit;font:300 28px/1 Inter,sans-serif;}
+.cookie-settings {min-height:32px;padding:0;background:transparent;color:inherit;font:inherit;}
+.cookie-settings:hover {background:transparent;text-decoration:underline;}
+.map-choice {display:grid;align-content:center;justify-items:center;gap:12px;padding:32px var(--pad);background:var(--paper);}
+.map-choice p {margin:0;text-align:center;}
+.cookie-notice[hidden],.cookie-settings[hidden],.map-choice[hidden],iframe.address-map[hidden] {display:none;}
