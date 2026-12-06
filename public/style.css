@@ -446,8 +446,8 @@ header .catalog-link:hover,.outline:hover,body:has(.panorama) header:not(.scroll
 .article-cards article > div {flex:1;display:flex;flex-direction:column;align-items:start;}
 .article-cards a {margin-top:auto;}
 #quiz,#zoom {padding:clamp(12px,2vw,26px);border:0;}
-#quiz .quiz-close,#zoom .dismiss {display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:var(--ink);font:300 32px/1 Inter,sans-serif;}
-#quiz .quiz-close:hover,#zoom .dismiss:hover {background:#e2e7e9;}
+#quiz .quiz-close,#zoom .dismiss,.cookie-notice .cookie-close {display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:var(--ink);font:300 32px/1 Inter,sans-serif;}
+#quiz .quiz-close:hover,#zoom .dismiss:hover,.cookie-notice .cookie-close:hover {background:#e2e7e9;}
 #quiz select,#quiz input[name=messengerContact] {display:block;width:100%;margin:4px 0 16px;}
 @media(max-width:720px){
  header .catalog-link {padding:6px 9px;min-height:36px;}
@@ -1041,7 +1041,7 @@ main .editorial .spec-list h3 {
 .cookie-notice p {margin:4px 0 12px;font-size:14px;line-height:1.45;}
 .cookie-actions {display:flex;gap:8px;}
 .cookie-actions button {flex:1;min-width:0;}
-.cookie-close {position:absolute;top:3px;right:3px;width:44px;height:44px;padding:0;background:transparent;color:inherit;font:300 28px/1 Inter,sans-serif;}
+.cookie-close {position:absolute;top:3px;right:3px;}
 .cookie-settings {min-height:32px;padding:0;background:transparent;color:inherit;font:inherit;}
 .cookie-settings:hover {background:transparent;text-decoration:underline;}
 .cookie-notice[hidden],.cookie-settings[hidden] {display:none;}
