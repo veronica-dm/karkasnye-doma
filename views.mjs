@@ -46,7 +46,7 @@ const consentLabel = 'Даю <a href="/consent/" target="_blank" rel="noopener">
 const cookieNotice = `<aside class="cookie-notice" hidden aria-labelledby="cookie-title">
  <button class="cookie-close" type="button" aria-label="Закрыть уведомление о cookie" data-cookie="close">×</button>
  <strong id="cookie-title">Файлы cookie</strong>
- <p>Собирать статистику в Яндекс Метрике? <a href="/privacy/">Политика конфиденциальности</a>.</p>
+ <p>С вашего согласия мы будем собирать статистику посещений с помощью Яндекс Метрики. Подробнее в <a href="/privacy/">политике конфиденциальности</a>.</p>
  <div class="cookie-actions"><button type="button" data-cookie="accept">Принять</button><button type="button" class="outline" data-cookie="decline">Отклонить</button></div>
  </aside>`;
 export function page(title,body,description = descriptions[title] || title) {
