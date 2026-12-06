@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+ <title>План бани: с крыльца в комнату отдыха, через моечную в парную</title>
+ <rect width="640" height="420" fill="#f4f6f7"/>
+ <!-- The gable-end porch is on the left; the long garden facade faces down. -->
+ <g fill="none" stroke="#a48c70" stroke-width="2">
+  <path d="M92 213H34v131h58 M34 327h58 M34 311h58 M34 295h58"/>
+  <rect x="32" y="211" width="6" height="6" fill="#a48c70"/>
+ </g>
+ <g fill="none" stroke="#394247" stroke-width="8" stroke-linecap="square">
+  <path d="M92 237V72h493v250h-60 M478 322H344 M190 322H92v-30"/>
+  <path d="M354 72v155m0 56v39 M354 196h76m54 0h101"/>
+ </g>
+ <!-- Glazing in the long facade: picture window in lounge, clerestory in washroom. -->
+ <g fill="none" stroke="#50646c" stroke-width="1.8">
+  <path d="M190 319h154v6H190z M478 319h47v6h-47z"/>
+ </g>
+ <g fill="none" stroke="#97764f" stroke-width="1.7">
+  <path d="M92 292h55a55 55 0 0 0-55-55 M354 283h56a56 56 0 0 0-56-56 M430 196v54a54 54 0 0 0 54-54"/>
+  <!-- Two-level back bench and heater in the windowless steam room. -->
+  <path d="M364 82h211v39H364z M364 121h211v16H364z M366 90h207m-207 8h207m-207 8h207m-207 8h207m-207 15h207"/>
+  <rect x="540" y="149" width="29" height="31"/><circle cx="554" cy="164" r="7"/>
+  <!-- Curved shower tray in the front-right corner. -->
+  <path d="M575 312h-49v-25a24 24 0 0 1 24-24h25z"/>
+  <circle cx="559" cy="293" r="2"/>
+  <path d="M107 86h114v23H107z"/><rect x="136" y="124" width="61" height="32"/>
+ </g>
+ <g font-family="Inter,Arial,sans-serif" fill="#18242d" text-anchor="middle" font-size="18">
+  <text x="231" y="217">Комната отдыха</text>
+  <text x="446" y="171">Парная</text><text x="468" y="282">Моечная</text>
+ </g>
+ <path d="M13 265h55m-8-7 8 7-8 7" fill="none" stroke="#97764f" stroke-width="2"/>
+</svg>
