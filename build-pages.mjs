@@ -8,7 +8,12 @@ const output = path.join('.runtime', 'pages' + base);
 mkdirSync(output, {recursive:true});
 const put = (file, data) => writeFileSync(path.join(output, file), data);
 const call = '<p>Заявки на расчёт принимаем по телефону.</p><a class="button" href="tel:'+site.tel+'">'+site.phone+'</a>';
+const origin = new URL(process.env.PAGES_ORIGIN || 'https://veronica-dm.github.io').origin;
+const locations = [];
 function render(route, html) {
+  const canonical = origin + base + route;
+  locations.push(canonical);
+  html = html.replace('<meta charset="utf-8">','<meta charset="utf-8"><link rel="canonical" href="'+canonical+'">');
   const folder = path.join(output, route);
   mkdirSync(folder, {recursive:true});
   html = html.replace(/<form class="request"[\s\S]*?<\/form>/g, '<div>'+call+'</div>')
@@ -36,3 +41,6 @@ for (const house of houses) {
 const metrics = houses.map(({id, floors, size, priceFrom}) => ({id, floors, size, priceFrom}));
 render('/proekty/', catalog(new URLSearchParams()).replace('</body>',
   '<script type="application/json" id="catalog-data">'+JSON.stringify(metrics)+'</script><script type="module" src="/pages-catalog.js"></script></body>'));
+
+put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+locations.map(loc=>'<url><loc>'+loc+'</loc></url>').join('')+'</urlset>');
+put('robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+base+'/sitemap.xml\n');

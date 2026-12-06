@@ -47,7 +47,7 @@ async function submit(req,res){
  for await(const chunk of req){size+=chunk.length;if(size>16000)return reply(413,'Слишком большой запрос');chunks.push(chunk);}
  const data=new URLSearchParams(Buffer.concat(chunks).toString());
  const get=k=>(data.get(k)||'').trim();
- const phone=get('phone'),digits=phone.replace(/\D/g,''),house=get('house'),topic=house?'Типовой дом':get('topic');
+ const phone=get('phone'),digits=phone.replace(/\D/g,''),house=get('house'),topic=get('topic')||(house?'Типовой дом':'');
  const channel=get('channel') || 'Телефон';
  const messenger=get('messengerContact');
  const validPhone=/^[+0-9()\s-]{7,32}$/.test(phone) && digits.length>=10 && digits.length<=15;
