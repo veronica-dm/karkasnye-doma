@@ -545,7 +545,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
 const cookieNotice = document.querySelector('.cookie-notice');
 const cookieSettings = document.querySelector('.cookie-settings');
-const preferenceKey = 'karkasnye-doma:map-consent';
+const preferenceKey = 'karkasnye-doma:cookie-preference-v2';
 const sessionKey = preferenceKey + ':dismissed';
 function readPreference(storage, key) {
   try { return window[storage].getItem(key); } catch { return null; }
