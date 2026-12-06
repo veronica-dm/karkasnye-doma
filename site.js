@@ -538,6 +538,6 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     }
   });
   document.querySelectorAll('main h2').forEach(heading => {
-    if (!heading.closest('.project .detail') && !heading.children.length && heading.textContent.trim()) appear.observe(heading);
+    if (!heading.closest('.project .detail, .privacy-copy') && !heading.children.length && heading.textContent.trim()) appear.observe(heading);
   });
 }
