@@ -992,7 +992,12 @@ header nav .catalog-link[aria-current] {background:var(--hover);color:var(--ink)
 #zoom .viewer-tools [role=status] {width:auto;text-align:left;}
 #zoom .viewer-project {width:auto;flex-shrink:0;}
 #zoom .viewer-head {margin-bottom:6px;}
-#zoom .viewer-stage img {height:auto;max-height:min(65dvh,650px);width:auto;max-width:100%;margin-inline:auto;}
+#zoom .viewer-stage {width:100%;aspect-ratio:16/9;max-height:62dvh;}
+#zoom .viewer-stage img {position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;}
+#zoom .viewer-stage img.house-rendering {object-fit:cover;}
+.project .crumbs {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;font-size:14px;color:var(--sub);}
+.project .crumbs a {display:inline-flex;align-items:center;min-height:32px;color:inherit;text-underline-offset:3px;}
+.project .crumbs [aria-current] {color:var(--ink);}
 .project .gallery.renderings figure a {display:block;width:100%;aspect-ratio:1.55;overflow:hidden;}
 .project .gallery.renderings figure a img {width:100%;height:100%;object-fit:cover;}
 @media(max-width:800px){
@@ -1014,4 +1019,11 @@ header nav .catalog-link[aria-current] {background:var(--hover);color:var(--ink)
  .project h2:has(.swipe-hint) {display:flex;align-items:center;justify-content:space-between;gap:12px;}
  .swipe-hint {display:block;flex:none;color:var(--sub);}
  #zoom .viewer-project {font-size:13px;padding:9px;}
+}
+
+/* Section and card headings share the same leading at every breakpoint. */
+main .editorial :is(h2,h3,.statement),
+main .editorial .film-copy h2,
+main .editorial .spec-list h3 {
+  line-height: 1;
 }
