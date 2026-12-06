@@ -20,12 +20,18 @@ new MutationObserver(records => {
 
 const header = document.querySelector('header');
 const pagesBase = document.querySelector('meta[name=pages-base]')?.content;
+const mobileMenu = document.querySelector('#mobile-menu');
+document.querySelector('.menu-toggle').onclick = () => mobileMenu.showModal();
+mobileMenu.addEventListener('click', event => {
+  if (event.target.closest('button,a') || event.target === mobileMenu) mobileMenu.close();
+});
+matchMedia('(max-width: 800px)').addEventListener('change', () => mobileMenu.close());
 function markCurrentSection() {
-  const links = [...header.querySelectorAll('a[href^="/"]')];
+  const links = [...document.querySelectorAll('header a[href^="/"], #mobile-menu nav a')];
   const current = links.find(link => link.hash && link.pathname === location.pathname && link.hash === location.hash)
     || links.find(link => !link.hash && (link.pathname === location.pathname || (link.pathname !== (pagesBase || '') + '/' && location.pathname.startsWith(link.pathname))));
   for (const link of links) {
-    if (link === current) link.setAttribute('aria-current', link.hash || link.pathname !== location.pathname ? 'location' : 'page');
+    if (link.href === current?.href) link.setAttribute('aria-current', link.hash || link.pathname !== location.pathname ? 'location' : 'page');
     else link.removeAttribute('aria-current');
   }
 }
@@ -306,8 +312,7 @@ document.addEventListener('click', event => {
   event.preventDefault();
   const params = new URL(link.href).searchParams;
   const house = params.get('house') || (!params.has('topic') && document.querySelector('.project')?.dataset.house) || '';
-  const choose=!house && (!params.has('topic') || params.get('topic')==='choose');
-  quizSteps=allSteps.filter(field=>!field.hasAttribute(choose?'data-plot-step':'data-object-step'));
+  quizSteps=allSteps;
   for(const field of allSteps) field.hidden=field.disabled=true;
   quizForm.reset();
   countryMenu.open=channelMenu.open=false;
@@ -316,7 +321,8 @@ document.addEventListener('click', event => {
   quizForm.hidden = false;
   quizForm.elements.house.value = house;
   quizForm.elements.topic.value = ({sketch:'Свой эскиз',promo:'Условия акции',bath:'Баня'})[params.get('topic')] || 'Типовой дом';
-  quiz.querySelector('.quiz-context').textContent = choose ? 'Расчёт стоимости строительства' : house ? 'Расчёт дома № ' + house : quizForm.elements.topic.value;
+  quiz.querySelector('.quiz-context').textContent = house ? 'Расчёт дома № ' + house : 'Консультация по строительству';
+  if (house || ['sketch','promo','bath'].includes(params.get('topic'))) quizForm.elements.objectType.value = quizForm.elements.topic.value;
   step = 0;
   quiz.showModal();
   displayStep();
@@ -327,7 +333,31 @@ quizForm.querySelectorAll('input[type=radio]').forEach(input => {input.required 
 quizForm.onsubmit = async event => {
   event.preventDefault();
   if (sending) return;
-  if (step===0 && quizSteps[0].hasAttribute('data-object-step')) quizForm.elements.topic.value=quizForm.elements.objectType.value;
+  if (step===0) {
+    const topic = quizForm.elements.objectType.value;
+    quizForm.elements.topic.value = topic;
+    const field = quizForm.querySelector('[data-details-step]');
+    if (field.dataset.topic !== topic) {
+      const [question,...choices] = {
+        'Типовой дом':['Какой дом рассматриваете?','Одноэтажный','Двухэтажный','Нужна помощь с выбором'],
+        'Свой эскиз':['Что уже подготовлено для расчёта?','Рисунок от руки','Чертёж с размерами','Пока только идея'],
+        'Баня':['Что важно предусмотреть в бане?','Парную и моечную','Комнату отдыха','Террасу','Хочу обсудить планировку'],
+        'Комплектация и отделка':['Какие работы хотите обсудить?','Утепление','Внутреннюю отделку','Наружную отделку','Полную комплектацию'],
+        'Доставка на участок':['Что уточнить по доставке?','Стоимость до участка','Подъезд и разгрузку','Сроки доставки'],
+        'Условия акции':['Что хотите узнать об акции?','Какие проекты участвуют','Как закрепить скидку','Как получить расчёт'],
+        'Другой вопрос':['С чем связан ваш вопрос?','С домом','С баней','С организацией работ','Другое']
+      }[topic];
+      field.dataset.topic = topic;
+      field.querySelector('legend').textContent = question;
+      field.querySelectorAll('label').forEach(label=>label.remove());
+      for (const choice of choices) {
+        const label=document.createElement('label'), input=document.createElement('input');
+        label.className='quiz-choice';
+        input.type='radio'; input.name='details'; input.value=choice; input.required=true;
+        label.append(input,' '+choice); field.append(label);
+      }
+    }
+  }
   if (step < quizSteps.length - 1) { step++; displayStep(); return; }
   const data = new URLSearchParams(new FormData(quizForm));
   if (!phone.disabled) data.set('phone',formats[quizForm.elements.country.value].prefix+phone.value.replace(/[^+0-9]/g,''));
