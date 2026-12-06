@@ -511,7 +511,7 @@ if (specScreen) {
   enableSwipe(specScreen, direction => buttons[(requested + direction + slides.length) % slides.length].click());
 }
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (matchMedia('(min-width:801px) and (prefers-reduced-motion:no-preference)').matches) {
   const appear = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) {
       const heading = entry.target;
