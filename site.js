@@ -553,16 +553,7 @@ function readPreference(storage, key) {
 function rememberPreference(storage, key, value) {
   try { window[storage].setItem(key,value); } catch { /* The choice still applies on this page. */ }
 }
-function showMaps(allowed) {
-  for (const map of document.querySelectorAll('iframe[data-map-src]')) {
-    if (allowed) map.src = map.dataset.mapSrc;
-    else map.removeAttribute('src');
-    map.hidden = !allowed;
-    map.previousElementSibling.hidden = allowed;
-  }
-}
 const savedPreference = readPreference('localStorage',preferenceKey);
-showMaps(savedPreference === 'accept');
 cookieSettings.hidden = false;
 cookieNotice.hidden = ['accept','decline'].includes(savedPreference) || readPreference('sessionStorage',sessionKey) === 'yes';
 let openedFromFooter = false;
@@ -577,7 +568,6 @@ cookieNotice.onclick = event => {
   if (choice === 'close') rememberPreference('sessionStorage',sessionKey,'yes');
   else {
     rememberPreference('localStorage',preferenceKey,choice);
-    showMaps(choice === 'accept');
   }
   cookieNotice.hidden = true;
   if (openedFromFooter) cookieSettings.focus();
