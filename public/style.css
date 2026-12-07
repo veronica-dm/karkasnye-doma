@@ -816,6 +816,8 @@ header .button {color:var(--ink);border:0;white-space:nowrap;}
 @media(min-width:721px){
  .catalogue .cards::before {content:"";position:absolute;inset:0 auto 0 50%;border-left:1px solid var(--line);pointer-events:none;}
  .catalogue .cards > article:nth-child(even) {border-left:0;}
+ .catalogue .cards > article:nth-child(odd)::before {right:calc(-100% - var(--pad));pointer-events:none;}
+ .catalogue .cards > article:nth-child(even)::before {content:none;}
 }
 @media(min-width:751px){
  .bath-section {position:relative;}
@@ -1060,3 +1062,16 @@ main .editorial .spec-list h3 {
 
 @media (max-width:359px) { .cookie-notice p {font-size:13px;} }
 .reading .crumbs + h1 {margin-top:0;}
+
+.home-enquiry .enquiry-copy {display:grid;align-content:center;justify-items:start;gap:18px;}
+.home-enquiry .enquiry-copy p {max-width:48ch;margin:0;}
+.home-enquiry .enquiry-copy a {margin-top:4px;}
+.home-enquiry .enquiry-images {display:grid;grid-template-columns:1.8fr 1fr;align-items:center;gap:12px;padding:clamp(20px,3vw,48px) 0 clamp(20px,3vw,48px) var(--pad);border-left:1px solid var(--line);}
+.enquiry-images img {display:block;width:100%;min-width:0;}
+.enquiry-images img:first-child {aspect-ratio:4/3;object-fit:cover;}
+.enquiry-images img:last-child {object-fit:contain;mix-blend-mode:multiply;}
+@media(max-width:750px){
+ .home-enquiry .enquiry-copy {padding:28px 0 20px;gap:14px;}
+ .home-enquiry .enquiry-copy a {width:100%;}
+ .home-enquiry .enquiry-images {padding:0 0 24px;border:0;gap:8px;}
+}
