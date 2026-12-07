@@ -16,7 +16,7 @@ if (Object.keys(selected).length) {
   document.querySelectorAll('.cards article').forEach(card => {
     if (!ids.has(Number(card.querySelector('[data-gallery]').dataset.gallery))) card.remove();
   });
-  document.querySelector('.result-count').textContent = 'Найдено проектов: '+matches.length;
+  document.querySelector('.result-count').textContent = 'Найдено: '+matches.length;
   const clear = document.createElement('a');
   clear.href = location.pathname;
   clear.className = 'outline';

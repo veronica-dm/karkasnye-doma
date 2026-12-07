@@ -46,6 +46,7 @@ new ResizeObserver(() => {
 
 for (const preview of document.querySelectorAll('[data-preview]')) {
   const img = preview.querySelector('img');
+  const initialSources = img.srcset;
   const controls = preview.querySelector('.switch-controls');
   const caption = preview.querySelector('[aria-live]');
   const arrows = preview.querySelector('.preview-arrows');
@@ -65,6 +66,7 @@ for (const preview of document.querySelectorAll('[data-preview]')) {
     for (const item of controls.children) item.setAttribute('aria-pressed', String(item === button));
     img.classList.toggle('drawing-view', new URL(button.dataset.src, location.href).pathname.endsWith('.svg') || (!preview.classList.contains('bath-gallery') && button !== controls.firstElementChild));
     img.alt = button.getAttribute('aria-label');
+    if (initialSources) img.srcset = button === controls.firstElementChild ? initialSources : '';
     img.src = button.dataset.src;
     caption.textContent = button.dataset.caption;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -86,6 +88,31 @@ function enableSwipe(surface, move) {
     start=null;
   },{passive:true});
   surface.addEventListener('touchcancel',()=>{start=null;});
+}
+
+function mobileArrow(label, symbol, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'mobile-arrow';
+  button.setAttribute('aria-label', label);
+  button.textContent = symbol;
+  button.onclick = onClick;
+  return button;
+}
+
+for (const gallery of document.querySelectorAll('.project .gallery')) {
+  const cards = [...gallery.children];
+  if (cards.length < 2) continue;
+  function move(direction) {
+    const left = gallery.getBoundingClientRect().left;
+    const positions = cards.map(card => Math.min(card.getBoundingClientRect().left - left + gallery.scrollLeft, gallery.scrollWidth - gallery.clientWidth));
+    const current = positions.reduce((best,x,i) => Math.abs(x-gallery.scrollLeft) < Math.abs(positions[best]-gallery.scrollLeft) ? i : best, 0);
+    gallery.scrollTo({left:positions[(current + direction + cards.length) % cards.length],behavior:'instant'});
+  }
+  const controls = document.createElement('div');
+  controls.className = 'strip-arrows';
+  controls.append(mobileArrow('Предыдущее изображение','←',()=>move(-1)),mobileArrow('Следующее изображение','→',()=>move(1)));
+  gallery.after(controls);
 }
 
 const zoom = document.querySelector('#zoom');
@@ -173,6 +200,9 @@ for (const film of document.querySelectorAll('.film video')) {
 const cover = document.querySelector('.panorama-photo');
 if (cover) {
   const sources = JSON.parse(cover.dataset.views);
+  const firstView = cover.currentSrc || cover.src;
+  const coverSources = [...cover.parentElement.querySelectorAll('source')];
+  const initialMedia = coverSources.map(source => source.media);
   const pager = document.querySelector('.cover-pager');
   const buttons = [...pager.children];
   pager.hidden = false;
@@ -185,16 +215,21 @@ if (cover) {
   async function change(next) {
     const version = ++request;
     const image = new Image();
-    image.src = sources[next];
+    image.src = next === 0 ? firstView : sources[next];
     try { await image.decode(); } catch { return; }
     if (version !== request) return;
     index = next;
-    cover.src = image.src;
+    coverSources.forEach((source,i) => { source.media = next === 0 ? initialMedia[i] : 'not all'; });
+    cover.src = sources[next];
     if (!reducedMotion.matches) cover.animate([{opacity:.65},{opacity:1}], {duration:420});
     buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
     schedule();
   }
   buttons.forEach((button,i)=>button.onclick=()=>{ manual=true;clearTimeout(timer);change(i); });
+  const move = direction => buttons[(index + direction + buttons.length) % buttons.length].click();
+  pager.prepend(mobileArrow('Предыдущий ракурс','←',()=>move(-1)));
+  pager.append(mobileArrow('Следующий ракурс','→',()=>move(1)));
+  enableSwipe(cover.closest('.panorama'),move);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();}).observe(cover);
   document.addEventListener('visibilitychange',schedule);
   reducedMotion.addEventListener('change',schedule);
@@ -327,6 +362,17 @@ document.addEventListener('click', event => {
 quiz.querySelector('.quiz-close').onclick = () => quiz.close();
 back.onclick = () => { if (!sending && step > 0) { step--; displayStep(); } };
 quizForm.querySelectorAll('input[type=radio]').forEach(input => {input.required = true;});
+quizForm.addEventListener('keyup', event => {
+  if (event.key === ' ' && event.target.matches('.quiz-choice input:checked')) {
+    event.preventDefault();
+    event.target.click();
+  }
+});
+quizForm.addEventListener('click', event => {
+  if (event.target.matches('.quiz-choice input[type=radio]') && event.target.closest('fieldset') === quizSteps[step]) {
+    quizForm.requestSubmit(next);
+  }
+});
 quizForm.onsubmit = async event => {
   event.preventDefault();
   if (sending) return;
@@ -386,16 +432,19 @@ const reviews = document.querySelector('.review-cards');
 if (reviews) {
   const controls = document.querySelector('.review-controls');
   const cards = [...reviews.children];
+  const desktop = matchMedia('(min-width:751px)');
   let index = 0;
   function show(next) {
-    index = (next + cards.length) % cards.length;
-    cards.forEach((card,i)=>{ card.hidden = i !== index; });
-    controls.querySelector('span').textContent = (index+1) + ' / ' + cards.length;
+    const visible = Math.min(desktop.matches ? 2 : 1, cards.length);
+    const positions = cards.length - visible + 1;
+    index = (next + positions) % positions;
+    cards.forEach((card,i) => { card.hidden = i < index || i >= index + visible; });
+    controls.hidden = positions <= 1;
   }
-  controls.hidden = cards.length < 2;
   controls.querySelector('button:first-child').onclick = () => show(index-1);
   controls.querySelector('button:last-child').onclick = () => show(index+1);
   enableSwipe(reviews, direction=>show(index+direction));
+  desktop.addEventListener('change', () => show(Math.min(index, Math.max(0,cards.length-(desktop.matches ? 2 : 1)))));
   show(0);
 }
 
@@ -451,7 +500,7 @@ if (clockFace) {
 
 const specScreen = document.querySelector('.spec-screen');
 if (specScreen) {
-  const slides = [...specScreen.children];
+  const slides = [...specScreen.querySelectorAll('img')];
   const cards = [...document.querySelectorAll('.spec-list h3')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const phoneLayout = matchMedia('(max-width:750px)');
@@ -508,7 +557,13 @@ if (specScreen) {
   phoneLayout.addEventListener('change', schedule);
   motion.addEventListener('change', schedule);
   document.addEventListener('visibilitychange', schedule);
-  enableSwipe(specScreen, direction => buttons[(requested + direction + slides.length) % slides.length].click());
+  const arrows = specScreen.querySelector('.spec-arrows');
+  const move = direction => buttons[(requested + direction + slides.length) % slides.length].click();
+  arrows.firstElementChild.onclick = () => move(-1);
+  arrows.lastElementChild.onclick = () => move(1);
+  arrows.hidden = false;
+  enableSwipe(specScreen, move);
+  enableSwipe(document.querySelector('.spec-list'), move);
 }
 
 if (matchMedia('(min-width:801px) and (prefers-reduced-motion:no-preference)').matches) {
