@@ -1114,15 +1114,12 @@ main .editorial .spec-list h3 {
 }
 
 .address-map {position:relative;}
-.address-map img {width:100%;height:100%;object-fit:cover;}
+.address-map img {display:block;width:100%;height:auto;}
 .address-map figcaption {position:absolute;right:0;bottom:0;background:#fff;padding:3px 8px;font-size:12px;}
 @media(min-width:751px){
  .landing .advantages p {max-width:34ch;text-wrap:balance;}
 }
 
-.address-pin {position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2px 3px #31231355);}
-.address-pin svg {display:block;width:42px;height:52px;}
-.address-pin b {position:absolute;top:8px;left:calc(100% + 4px);padding:3px 7px;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.3;}
 
 .address-map picture {display:block;width:100%;height:100%;}
 .mobile-arrow,.strip-arrows,.cover-pager button.mobile-arrow {display:none;}
@@ -1130,9 +1127,12 @@ main .editorial .spec-list h3 {
  .build-stack article:nth-child(3) h3 {max-width:100%;}
 }
 @media(max-width:750px){
- .map-section .address-map,.info > .address-map {height:auto;min-height:0;aspect-ratio:620/400;}
+
  .panorama,.spec-list {touch-action:pan-y pinch-zoom;}
  .strip-arrows {display:flex;justify-content:flex-end;gap:8px;padding-block:8px;}
  .mobile-arrow,.cover-pager button.mobile-arrow {display:grid;place-items:center;width:44px;height:44px;padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);font-size:18px;}
  .cover-pager .mobile-arrow::after {content:none;}
 }
+
+.map-section .address-map,.info > .address-map {height:auto;min-height:0;}
+.address-map figcaption a {color:var(--ink);}

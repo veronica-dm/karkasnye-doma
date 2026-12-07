@@ -21,7 +21,7 @@ try {
  throw error;
 }
 const insert=db.prepare('INSERT INTO requests(house,topic,phone,name,message,consent,channel,messenger_contact) VALUES(?,?,?,?,?,1,?,?)');
-const assets=new Map(['/style.css','/site.js','/typography.mjs','/favicon.svg','/atlas/contact-map.webp','/atlas/contact-map-mobile.webp','/atlas/contact-map-hd.webp','/atlas/house-cutaway.webp','/atlas/spec-finish.webp','/atlas/bathhouse.webp','/atlas/bath-steam.webp','/atlas/bath-wash.webp','/atlas/bath-setting.webp','/atlas/bath-lounge.webp','/atlas/bath-plan.svg','/project-17.mp4','/project-12.mp4','/fonts/Inter-site.woff2','/fonts/Inter.ttf','/fonts/OFL.txt'].map(p=>[p,path.join(root,'public',p)]));
+const assets=new Map(['/style.css','/site.js','/typography.mjs','/favicon.svg','/atlas/contact-scheme.svg','/atlas/contact-scheme-mobile.svg','/atlas/house-cutaway.webp','/atlas/spec-finish.webp','/atlas/bathhouse.webp','/atlas/bath-steam.webp','/atlas/bath-wash.webp','/atlas/bath-setting.webp','/atlas/bath-lounge.webp','/atlas/bath-plan.svg','/project-17.mp4','/project-12.mp4','/fonts/Inter-site.woff2','/fonts/Inter.ttf','/fonts/OFL.txt'].map(p=>[p,path.join(root,'public',p)]));
 for (const [prefix,count] of [['step',6],['review',8]]) {
  for (let i=1;i<=count;i++) {
   const file='/atlas/'+prefix+'-'+i+'.webp';

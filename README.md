@@ -20,4 +20,4 @@ Choosing an answer advances each planning step of the enquiry dialog. Contact de
 
 The homepage portfolio uses model IDs 1, 2, 4, 9, 13 and 19. Its 960 px AVIF previews are derived from the first catalogue rendering for each model. House 3 uses the same preview format in the view switcher. House 19 also has separate full-width and portrait cover assets and a preview of the second view. When replacing these source images, regenerate their derivatives in public/atlas. Galleries use the source files.
 
-Both contact sections use responsive, locally hosted Yandex Maps images. The homepage displays the eight reviews and portraits configured in content/site.json.
+Both contact sections use an original SVG diagram based on OpenStreetMap data and link to Yandex Maps. The contact diagram uses OpenStreetMap data (© OpenStreetMap contributors, ODbL 1.0; https://www.openstreetmap.org/copyright). The building outline and marker use way 127166174. Metro stops use station nodes 276191013, 276191299 and 296947177. The map extract covers 37.680,55.743 to 37.725,55.758. The homepage displays the eight reviews and portraits configured in content/site.json.

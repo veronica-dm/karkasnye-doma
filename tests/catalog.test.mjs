@@ -172,15 +172,18 @@ test('home offer and shared benefits retain all four cards and a single main act
  }
 });
 
-test('both contact maps use the same local image and link to the configured address', async () => {
+test('both contact sections share the attributed street diagram and Yandex directions', async () => {
  for (const route of ['/','/kontakty/']) {
   const html = await (await fetch(base+route)).text();
-  assert.ok(html.includes('src="/atlas/contact-map.webp?v=4"'));
+  assert.ok(html.includes('src="/atlas/contact-scheme.svg"'));
+  assert.ok(html.includes('srcset="/atlas/contact-scheme-mobile.svg"'));
+  assert.ok(html.includes('https://www.openstreetmap.org/copyright'));
+  assert.ok(!html.includes('contact-map.webp'));
   assert.ok(html.includes('href="https://yandex.ru/maps/?text='));
   assert.ok(!html.includes('map-widget'));
  }
- for (const name of ['contact-map','contact-map-mobile','contact-map-hd']) {
-  assert.equal((await fetch(base+'/atlas/'+name+'.webp',{method:'HEAD'})).headers.get('content-type'),'image/webp');
+ for (const name of ['contact-scheme','contact-scheme-mobile']) {
+  assert.equal((await fetch(base+'/atlas/'+name+'.svg',{method:'HEAD'})).headers.get('content-type'),'image/svg+xml');
  }
 });
 test('all eight review portraits are available on the home page', async () => {
