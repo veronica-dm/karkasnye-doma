@@ -183,7 +183,7 @@ export function home() {
   </section>
   <div class="editorial landing">
    <section class="about-grid"><div class="about-intro"><h2>Как мы работаем</h2>
-    <div><p class="statement">От размеров участка до планировки комнат</p><p>Начните с габаритов дома. Посмотрите, куда выходит терраса и как связаны комнаты.</p>
+    <div><p class="statement">Разбираем проект вместе с вами</p><p>На визуализации покажем дом целиком, на чертеже фасада — где будут окна и вход. Затем посмотрим планировку и обсудим, хватает ли вам места на кухне и удобно ли расположены спальни.</p>
     ${link('/proekty/','Подобрать проект','outline')}</div>${projectPreview(houses[2])}</div>
     ${benefitCards([
      ['contract', 'Без предоплаты', 'Платите после заезда бригады и после подписания акта.'],
@@ -195,9 +195,9 @@ export function home() {
    <section class="house-spec"><div class="spec-intro"><div class="spec-copy"><h2>Что входит в проект дома</h2><p>Обсудим с вами планировку, утепление и отделку дома. Затем подготовим расчёт, чтобы вы заранее знали, какие материалы и работы входят в стоимость.</p></div><div class="spec-screen" id="spec-screen">${[
     ['step-5','Силовой каркас дома на основании'],['house-cutaway','Разрез утеплённой стены дома'],['spec-finish','Готовая внутренняя отделка'],['step-6','Готовый дом и ключи при передаче']
    ].map(([file,alt],i)=>`<img loading="lazy" src="/atlas/${file}.webp" alt="${alt}" aria-hidden="${i!==0}" class="${i===0?'current':''}">`).join('')}<div class="preview-arrows spec-arrows" hidden><button type="button" aria-controls="spec-screen" aria-label="Предыдущая карточка">←</button><button type="button" aria-controls="spec-screen" aria-label="Следующая карточка">→</button></div></div></div>${benefitCards([
-     ['foundation', 'Прочный каркас', 'Подберём фундамент и рассчитаем каркас под размеры дома.'],
-     ['insulation', 'Тёплый дом', 'Подберём утепление стен и кровли для зимы или летнего отдыха.'],
-     ['finish', 'Дом с отделкой', 'Подберём материалы для фасада и выполним отделку комнат.'],
+     ['foundation', 'Прочный каркас', 'Рассчитаем каркас дома и выберем фундамент для участка.'],
+     ['insulation', 'Тёплый дом', 'Утеплим дом с учётом того, будете ли вы жить в нём зимой.'],
+     ['finish', 'Дом с отделкой', 'Отделаем фасад и комнаты материалами на ваш выбор.'],
      ['handover', 'Гарантия до 5 лет', 'Укажем в договоре срок гарантии и работы, которые она покрывает.']
     ],'spec-list')}</section>
    <section class="company-figures"><h2>О нас в цифрах</h2><dl>${site.companyFigures.map(([value,label])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></section>
