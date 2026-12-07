@@ -19,3 +19,5 @@
 Choosing an answer advances each planning step of the enquiry dialog. Contact details and consent are completed manually before submission.
 
 The homepage portfolio uses model IDs 1, 2, 4, 9, 13 and 19. Its 960 px AVIF previews are derived from the first catalogue rendering for each model. House 3 uses the same preview format in the view switcher. House 19 also has separate full-width and portrait cover assets and a preview of the second view. When replacing these source images, regenerate their derivatives in public/atlas. Galleries use the source files.
+
+Both contact sections use responsive, locally hosted Yandex Maps images. The homepage displays the eight reviews and portraits configured in content/site.json.

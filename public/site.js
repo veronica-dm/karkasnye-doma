@@ -90,6 +90,31 @@ function enableSwipe(surface, move) {
   surface.addEventListener('touchcancel',()=>{start=null;});
 }
 
+function mobileArrow(label, symbol, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'mobile-arrow';
+  button.setAttribute('aria-label', label);
+  button.textContent = symbol;
+  button.onclick = onClick;
+  return button;
+}
+
+for (const gallery of document.querySelectorAll('.project .gallery')) {
+  const cards = [...gallery.children];
+  if (cards.length < 2) continue;
+  function move(direction) {
+    const left = gallery.getBoundingClientRect().left;
+    const positions = cards.map(card => Math.min(card.getBoundingClientRect().left - left + gallery.scrollLeft, gallery.scrollWidth - gallery.clientWidth));
+    const current = positions.reduce((best,x,i) => Math.abs(x-gallery.scrollLeft) < Math.abs(positions[best]-gallery.scrollLeft) ? i : best, 0);
+    gallery.scrollTo({left:positions[(current + direction + cards.length) % cards.length],behavior:'instant'});
+  }
+  const controls = document.createElement('div');
+  controls.className = 'strip-arrows';
+  controls.append(mobileArrow('Предыдущее изображение','←',()=>move(-1)),mobileArrow('Следующее изображение','→',()=>move(1)));
+  gallery.after(controls);
+}
+
 const zoom = document.querySelector('#zoom');
 if (zoom) {
   const projects = JSON.parse(zoom.dataset.projects);
@@ -201,6 +226,10 @@ if (cover) {
     schedule();
   }
   buttons.forEach((button,i)=>button.onclick=()=>{ manual=true;clearTimeout(timer);change(i); });
+  const move = direction => buttons[(index + direction + buttons.length) % buttons.length].click();
+  pager.prepend(mobileArrow('Предыдущий ракурс','←',()=>move(-1)));
+  pager.append(mobileArrow('Следующий ракурс','→',()=>move(1)));
+  enableSwipe(cover.closest('.panorama'),move);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();}).observe(cover);
   document.addEventListener('visibilitychange',schedule);
   reducedMotion.addEventListener('change',schedule);
@@ -403,16 +432,19 @@ const reviews = document.querySelector('.review-cards');
 if (reviews) {
   const controls = document.querySelector('.review-controls');
   const cards = [...reviews.children];
+  const desktop = matchMedia('(min-width:751px)');
   let index = 0;
   function show(next) {
-    index = (next + cards.length) % cards.length;
-    cards.forEach((card,i)=>{ card.hidden = i !== index; });
-    controls.querySelector('span').textContent = (index+1) + ' / ' + cards.length;
+    const visible = Math.min(desktop.matches ? 2 : 1, cards.length);
+    const positions = cards.length - visible + 1;
+    index = (next + positions) % positions;
+    cards.forEach((card,i) => { card.hidden = i < index || i >= index + visible; });
+    controls.hidden = positions <= 1;
   }
-  controls.hidden = cards.length < 2;
   controls.querySelector('button:first-child').onclick = () => show(index-1);
   controls.querySelector('button:last-child').onclick = () => show(index+1);
   enableSwipe(reviews, direction=>show(index+direction));
+  desktop.addEventListener('change', () => show(Math.min(index, Math.max(0,cards.length-(desktop.matches ? 2 : 1)))));
   show(0);
 }
 
@@ -531,6 +563,7 @@ if (specScreen) {
   arrows.lastElementChild.onclick = () => move(1);
   arrows.hidden = false;
   enableSwipe(specScreen, move);
+  enableSwipe(document.querySelector('.spec-list'), move);
 }
 
 if (matchMedia('(min-width:801px) and (prefers-reduced-motion:no-preference)').matches) {

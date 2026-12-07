@@ -171,3 +171,21 @@ test('home offer and shared benefits retain all four cards and a single main act
   assert.equal(asset.status,200);
  }
 });
+
+test('both contact maps use the same local image and link to the configured address', async () => {
+ for (const route of ['/','/kontakty/']) {
+  const html = await (await fetch(base+route)).text();
+  assert.ok(html.includes('src="/atlas/contact-map.webp?v=4"'));
+  assert.ok(html.includes('href="https://yandex.ru/maps/?text='));
+  assert.ok(!html.includes('map-widget'));
+ }
+ for (const name of ['contact-map','contact-map-mobile','contact-map-hd']) {
+  assert.equal((await fetch(base+'/atlas/'+name+'.webp',{method:'HEAD'})).headers.get('content-type'),'image/webp');
+ }
+});
+test('all eight review portraits are available on the home page', async () => {
+ const home = await (await fetch(base+'/')).text();
+ const portraits = [...home.matchAll(/src="(\/atlas\/review-\d+\.webp)"/g)].map(match=>match[1]);
+ assert.equal(new Set(portraits).size,8);
+ for (const src of portraits) assert.equal((await fetch(base+src,{method:'HEAD'})).status,200);
+});

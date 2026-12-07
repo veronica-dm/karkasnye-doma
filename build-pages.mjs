@@ -29,7 +29,7 @@ function render(route, html) {
     .replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="pages-base" content="'+base+'">');
   writeFileSync(path.join(folder, 'index.html'), html);
 }
-cpSync('public', output, {recursive:true, filter: file => !/review-[4-8]\.webp$/.test(file)});
+cpSync('public', output, {recursive:true});
 put('style.css', readFileSync('public/style.css','utf8').replaceAll("url('/","url('"+base+"/"));
 put('.nojekyll','');
 render('/', home());

@@ -50,7 +50,7 @@ const cookieNotice = `<aside class="cookie-notice" hidden aria-labelledby="cooki
  <div class="cookie-actions"><button type="button" data-cookie="accept">Принять</button><button type="button" class="outline" data-cookie="decline">Отклонить</button></div>
  </aside>`;
 export function page(title,body,description = descriptions[title] || title) {
- const html = `<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(description)}"><meta name="robots" content="index,follow"><title>${title==='Строительство в Москве и области'?mainTitle:esc(title)+' · '+esc(site.brand)}</title><link rel="stylesheet" href="/style.css?v=39"><script type="module" src="/site.js?v=36"></script><body><a class="skip" href="#main">К содержанию</a><header>${brand}${mainNav}<a class="headphone" href="tel:${site.tel}">${esc(site.phone)}</a>${link('/raschet/','Запросить расчёт')}<button class="menu-toggle" type="button" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></header><dialog id="mobile-menu" aria-label="Меню сайта"><div class="menu-bar">${brand}<button type="button" class="menu-close" aria-label="Закрыть меню" autofocus>×</button></div>${mainNav}<a href="tel:${site.tel}">${esc(site.phone)}</a><p>${esc(site.address)}</p>${link('/raschet/','Запросить расчёт')}</dialog><main id="main">${body}</main><footer class="site-footer"><div>${brand}<p>${esc(site.region)}</p></div><nav aria-label="Меню в подвале"><a href="/proekty/">Каталог домов</a><a href="/stroitelstvo/">Как строим</a><a href="/zhurnal/">Статьи о строительстве</a></nav><nav class="footer-docs" aria-label="Документы"><strong>Документы</strong><a href="/privacy/">Политика конфиденциальности</a><a href="/consent/">${consentTitle}</a></nav><div><a href="tel:${site.tel}">${esc(site.phone)}</a><p>${esc(site.address)}</p><a class="outline" href="/raschet/">Запросить расчёт ↗</a></div></footer>${cookieNotice}${quiz()}</body></html>`;
+ const html = `<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(description)}"><meta name="robots" content="index,follow"><title>${title==='Строительство в Москве и области'?mainTitle:esc(title)+' · '+esc(site.brand)}</title><link rel="stylesheet" href="/style.css?v=44"><script type="module" src="/site.js?v=39"></script><body><a class="skip" href="#main">К содержанию</a><header>${brand}${mainNav}<a class="headphone" href="tel:${site.tel}">${esc(site.phone)}</a>${link('/raschet/','Запросить расчёт')}<button class="menu-toggle" type="button" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></header><dialog id="mobile-menu" aria-label="Меню сайта"><div class="menu-bar">${brand}<button type="button" class="menu-close" aria-label="Закрыть меню" autofocus>×</button></div>${mainNav}<a href="tel:${site.tel}">${esc(site.phone)}</a><p>${esc(site.address)}</p>${link('/raschet/','Запросить расчёт')}</dialog><main id="main">${body}</main><footer class="site-footer"><div>${brand}<p>${esc(site.region)}</p></div><nav aria-label="Меню в подвале"><a href="/proekty/">Каталог домов</a><a href="/stroitelstvo/">Как строим</a><a href="/zhurnal/">Статьи о строительстве</a></nav><nav class="footer-docs" aria-label="Документы"><strong>Документы</strong><a href="/privacy/">Политика конфиденциальности</a><a href="/consent/">${consentTitle}</a></nav><div><a href="tel:${site.tel}">${esc(site.phone)}</a><p>${esc(site.address)}</p><a class="outline" href="/raschet/">Запросить расчёт ↗</a></div></footer>${cookieNotice}${quiz()}</body></html>`;
  // Format text nodes in our HTML templates; keep URLs, field values and gallery data intact.
  return html.replace(/>([^<>]+)</g, (_, text) => '>' + bindWords(text) + '<');
 }
@@ -144,12 +144,13 @@ export function journalArticle(slug) {
  return page(a.title,`<article class="editorial reading">${breadcrumbs('/zhurnal/','Статьи',a.title)}<h1>${esc(a.title)}</h1>${figure(0)}<div class="article-body"><p class="article-lead">${esc(a.lead)}</p>${paragraphs(a.paragraphs.slice(0,2))}<h2>${esc(a.subheading)}</h2>${paragraphs(a.paragraphs.slice(2,4))}</div>${figure(1)}<div class="article-body"><h2>${esc(a.conclusion)}</h2>${paragraphs(a.paragraphs.slice(4))}</div></article>${viewer([gallery])}`,a.lead);
 }
 function addressMap() {
- const query = encodeURIComponent(site.address);
- return `<iframe class="address-map" loading="lazy" title="Адрес на Яндекс Картах" src="https://yandex.ru/map-widget/v1/?text=${query}&amp;z=16"></iframe>`;
+ return `<figure class="address-map"><picture><source media="(max-width:750px)" srcset="/atlas/contact-map-mobile.webp"><img loading="lazy" width="1890" height="705" src="/atlas/contact-map.webp?v=4" srcset="/atlas/contact-map.webp?v=4 1890w, /atlas/contact-map-hd.webp 3780w" sizes="100vw" alt="Расположение дома по адресу: ${esc(site.address)}"></picture><span class="address-pin" aria-hidden="true"><svg viewBox="0 0 42 52" fill="none"><path d="M21 50S2 33 2 21a19 19 0 1 1 38 0c0 12-19 29-19 29Z" fill="var(--sand)" stroke="#62492f" stroke-width="2"/><path d="m10 22 11-9 11 9m-19-2v11h16V20m-10 11v-7h4v7" stroke="#382d23" stroke-width="2" stroke-linejoin="round"/></svg><b>11с21</b></span><figcaption><a href="https://yandex.ru/maps/">© Яндекс</a></figcaption></figure>`;
+}
+function mapLink() {
+ return `<a class="outline" href="https://yandex.ru/maps/?text=${encodeURIComponent(site.address)}">Открыть в Яндекс Картах ↗</a>`;
 }
 function contactMap() {
- const query = encodeURIComponent(site.address);
- return `<section class="map-section"><h2>Контакты</h2><div class="contact-row"><div><p>${esc(site.address)}</p><a class="outline" href="https://yandex.ru/maps/?text=${query}">Открыть в Яндекс Картах ↗</a></div><div><a class="contact-phone" href="tel:${site.tel}">${esc(site.phone)}</a></div></div>${addressMap()}</section>`;
+ return `<section class="map-section"><h2>Контакты</h2><div class="contact-row"><div><p>${esc(site.address)}</p>${mapLink()}</div><div><a class="contact-phone" href="tel:${site.tel}">${esc(site.phone)}</a></div></div>${addressMap()}</section>`;
 }
 function filmSection(h,title,copy,href,action,variant) {
  return `<section class="film ${variant}">
@@ -162,8 +163,8 @@ function filmSection(h,title,copy,href,action,variant) {
 
    </section>`;
 }
-export function home(previewReviews=false) {
- const reviews=previewReviews ? [...site.reviews,...site.draftReviews] : site.reviews;
+export function home() {
+ const reviews=site.reviews;
  const enquiryHouse = houses.find(h => h.id === 7);
  const featured = houses.find(h => h.id === 19);
  const secondView = featured.images.filter(file => file.includes('Визуализация'))[1];
@@ -185,19 +186,19 @@ export function home(previewReviews=false) {
     <div><p class="statement">От размеров участка до планировки комнат</p><p>Начните с габаритов дома. Посмотрите, куда выходит терраса и как связаны комнаты.</p>
     ${link('/proekty/','Подобрать проект','outline')}</div>${projectPreview(houses[2])}</div>
     ${benefitCards([
-     ['contract', 'Без предоплаты', 'Первый платёж вы вносите по приезде бригады на участок, второй — после подписания акта.'],
-     ['delivery', 'Бесплатная доставка', 'Первые 500 км от производственной базы доставляем материалы за свой счёт.'],
-     ['workshop', 'Своё производство', 'Доработаем типовой проект: обсудим расположение комнат, входа и окон до изготовления деталей.'],
-     ['sketch', 'По вашему чертежу', 'Примем даже эскиз от руки. По нему подготовим проект и коммерческое предложение.']
+     ['contract', 'Без предоплаты', 'Платите после заезда бригады и после подписания акта.'],
+     ['delivery', 'Бесплатная доставка', 'Оплатим первые 500 км доставки материалов от нашей базы.'],
+     ['workshop', 'Своё производство', 'Изготовим детали в своём цехе по размерам вашего дома.'],
+     ['sketch', 'По вашему чертежу', 'По вашему эскизу подготовим чертежи дома и смету на работы.']
     ])}
    </section>
    <section class="house-spec"><div class="spec-intro"><div class="spec-copy"><h2>Что входит в проект дома</h2><p>Обсудим с вами планировку, утепление и отделку дома. Затем подготовим расчёт, чтобы вы заранее знали, какие материалы и работы входят в стоимость.</p></div><div class="spec-screen" id="spec-screen">${[
     ['step-5','Силовой каркас дома на основании'],['house-cutaway','Разрез утеплённой стены дома'],['spec-finish','Готовая внутренняя отделка'],['step-6','Готовый дом и ключи при передаче']
    ].map(([file,alt],i)=>`<img loading="lazy" src="/atlas/${file}.webp" alt="${alt}" aria-hidden="${i!==0}" class="${i===0?'current':''}">`).join('')}<div class="preview-arrows spec-arrows" hidden><button type="button" aria-controls="spec-screen" aria-label="Предыдущая карточка">←</button><button type="button" aria-controls="spec-screen" aria-label="Следующая карточка">→</button></div></div></div>${benefitCards([
-     ['foundation', 'Прочный каркас', 'Подберём фундамент для вашего участка. Рассчитаем каркас с учётом размеров дома и расположения окон и дверей.'],
-     ['insulation', 'Тёплый дом', 'Уточним, планируете ли вы жить в доме круглый год или только летом. Это поможет нам подобрать толщину утеплителя для стен, пола и кровли.'],
-     ['finish', 'Дом с отделкой', 'Поможем выбрать материалы для фасада и комнат. Выполним наружную и внутреннюю отделку — вам не придётся искать отдельную бригаду.'],
-     ['handover', 'Гарантия до 5 лет', 'Укажем в договоре срок гарантии и работы, на которые она распространяется. Гарантия начнёт действовать в день передачи дома.']
+     ['foundation', 'Прочный каркас', 'Подберём фундамент и рассчитаем каркас под размеры дома.'],
+     ['insulation', 'Тёплый дом', 'Подберём утепление стен и кровли для зимы или летнего отдыха.'],
+     ['finish', 'Дом с отделкой', 'Подберём материалы для фасада и выполним отделку комнат.'],
+     ['handover', 'Гарантия до 5 лет', 'Укажем в договоре срок гарантии и работы, которые она покрывает.']
     ],'spec-list')}</section>
    <section class="company-figures"><h2>О нас в цифрах</h2><dl>${site.companyFigures.map(([value,label])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></section>
    <section class="portfolio"><div class="sectionhead"><h2>Типовые проекты</h2>${link('/proekty/','Все проекты','outline')}</div>
@@ -206,7 +207,7 @@ export function home(previewReviews=false) {
    <section class="process"><h2>Как строим дом от эскиза до приёмки</h2>${processSteps()}</section>
    ${filmSection(houses[11],'Дом по вашему эскизу',site.description,'/raschet/?topic=sketch','Обсудить свой проект','project-film')}
    <section id="journal" class="journal"><div class="sectionhead"><h2>Статьи и новости</h2>${link('/zhurnal/','Все статьи','outline')}</div>${articleCards()}</section>
-   <section id="reviews" class="review"><div><h2>Что говорят клиенты</h2><div class="review-controls" hidden><button type="button" class="outline" aria-label="Предыдущий отзыв">←</button><span aria-live="polite"></span><button type="button" class="outline" aria-label="Следующий отзыв">→</button></div></div><div class="review-cards">${reviews.map(r=>`<figure><figcaption>${r.image ? `<img loading="lazy" src="${esc(r.image)}" alt="Портрет автора отзыва — ${esc(r.name)}">` : `<span class="review-initial" aria-hidden="true">${esc(r.name[0])}</span>`}${esc(r.name)}</figcaption><blockquote>${esc(r.text)}</blockquote></figure>`).join('')}</div></section>
+   <section id="reviews" class="review"><div><h2>Что говорят клиенты</h2><div class="review-controls" hidden><button type="button" class="outline" aria-label="Предыдущий отзыв">←</button><button type="button" class="outline" aria-label="Следующий отзыв">→</button></div></div><div class="review-cards">${reviews.map(r=>`<figure><figcaption>${r.image ? `<img loading="lazy" src="${esc(r.image)}" alt="Портрет автора отзыва — ${esc(r.name)}">` : `<span class="review-initial" aria-hidden="true">${esc(r.name[0])}</span>`}${esc(r.name)}</figcaption><blockquote>${esc(r.text)}</blockquote></figure>`).join('')}</div></section>
    <section class="bath-section">${bathGallery()}<div class="bath-copy"><h2>Каркасные бани под ключ</h2><p>Проект бани начинаем с участка и планировки. Согласуем габариты, расположение входа, парной и моечной, подберём материалы для внутренней и наружной отделки.</p><p>По согласованному проекту подготовим расчёт. До изготовления деталей зафиксируем комплектацию и сроки работ в договоре.</p>${link('/raschet/?topic=bath','Рассчитать баню')}</div></section>
    ${questions()}
    <section class="home-enquiry"><div class="enquiry-copy"><h2>Обсудим ваш проект</h2><p>Расскажите, какой дом или баню хотите построить. Обсудим планировку и материалы, затем рассчитаем стоимость.</p>${link('/raschet/?topic=choose','Запросить расчёт')}</div>
@@ -250,7 +251,7 @@ export function consent() {
 export function information(contacts) {
  const title=contacts?'Контакты':'Как строим';
  const body=contacts
-  ? `<div class="contact-sheet"><h1>Контакты</h1><div class="contact-row"><div><p>${esc(site.address)}</p></div><div><a class="contact-phone" href="tel:${site.tel}">${esc(site.phone)}</a>${link('/raschet/','Заказать звонок')}</div></div></div>${addressMap()}`
+  ? `<div class="contact-sheet"><h1>Контакты</h1><div class="contact-row"><div><p>${esc(site.address)}</p>${mapLink()}</div><div><a class="contact-phone" href="tel:${site.tel}">${esc(site.phone)}</a>${link('/raschet/','Заказать звонок')}</div></div></div>${addressMap()}`
   : `<section class="construction-details"><h1>Из чего складывается каркасный дом</h1>${benefitCards([
  ['foundation','Основание','При выборе основания учитываем рельеф, грунт и габариты дома. Эти вопросы разбираем до расчёта.'],
  ['layout','Каркас и проёмы','Планировка определяет положение стен, окон и дверей. По согласованным чертежам готовим детали в цехе.'],

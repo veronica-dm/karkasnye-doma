@@ -21,7 +21,7 @@ try {
  throw error;
 }
 const insert=db.prepare('INSERT INTO requests(house,topic,phone,name,message,consent,channel,messenger_contact) VALUES(?,?,?,?,?,1,?,?)');
-const assets=new Map(['/style.css','/site.js','/typography.mjs','/favicon.svg','/atlas/house-cutaway.webp','/atlas/spec-finish.webp','/atlas/bathhouse.webp','/atlas/bath-steam.webp','/atlas/bath-wash.webp','/atlas/bath-setting.webp','/atlas/bath-lounge.webp','/atlas/bath-plan.svg','/project-17.mp4','/project-12.mp4','/fonts/Inter-site.woff2','/fonts/Inter.ttf','/fonts/OFL.txt'].map(p=>[p,path.join(root,'public',p)]));
+const assets=new Map(['/style.css','/site.js','/typography.mjs','/favicon.svg','/atlas/contact-map.webp','/atlas/contact-map-mobile.webp','/atlas/contact-map-hd.webp','/atlas/house-cutaway.webp','/atlas/spec-finish.webp','/atlas/bathhouse.webp','/atlas/bath-steam.webp','/atlas/bath-wash.webp','/atlas/bath-setting.webp','/atlas/bath-lounge.webp','/atlas/bath-plan.svg','/project-17.mp4','/project-12.mp4','/fonts/Inter-site.woff2','/fonts/Inter.ttf','/fonts/OFL.txt'].map(p=>[p,path.join(root,'public',p)]));
 for (const [prefix,count] of [['step',6],['review',8]]) {
  for (let i=1;i<=count;i++) {
   const file='/atlas/'+prefix+'-'+i+'.webp';
@@ -73,7 +73,7 @@ const server=http.createServer(async(req,res)=>{
    return createReadStream(f).on('error',()=>res.destroy()).pipe(res);
   }
   let html,status=200;
-  if(p==='/')html=home(process.env.PREVIEW_REVIEWS==='1');
+  if(p==='/')html=home();
   else if(p==='/proekty/')html=catalog(u.searchParams);
   else if(pages.has(p))html=detail(pages.get(p));
   else if(p==='/stroitelstvo/'||p==='/kontakty/')html=information(p==='/kontakty/');
