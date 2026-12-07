@@ -46,6 +46,7 @@ new ResizeObserver(() => {
 
 for (const preview of document.querySelectorAll('[data-preview]')) {
   const img = preview.querySelector('img');
+  const initialSources = img.srcset;
   const controls = preview.querySelector('.switch-controls');
   const caption = preview.querySelector('[aria-live]');
   const arrows = preview.querySelector('.preview-arrows');
@@ -65,6 +66,7 @@ for (const preview of document.querySelectorAll('[data-preview]')) {
     for (const item of controls.children) item.setAttribute('aria-pressed', String(item === button));
     img.classList.toggle('drawing-view', new URL(button.dataset.src, location.href).pathname.endsWith('.svg') || (!preview.classList.contains('bath-gallery') && button !== controls.firstElementChild));
     img.alt = button.getAttribute('aria-label');
+    if (initialSources) img.srcset = button === controls.firstElementChild ? initialSources : '';
     img.src = button.dataset.src;
     caption.textContent = button.dataset.caption;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -173,6 +175,9 @@ for (const film of document.querySelectorAll('.film video')) {
 const cover = document.querySelector('.panorama-photo');
 if (cover) {
   const sources = JSON.parse(cover.dataset.views);
+  const firstView = cover.currentSrc || cover.src;
+  const coverSources = [...cover.parentElement.querySelectorAll('source')];
+  const initialMedia = coverSources.map(source => source.media);
   const pager = document.querySelector('.cover-pager');
   const buttons = [...pager.children];
   pager.hidden = false;
@@ -185,11 +190,12 @@ if (cover) {
   async function change(next) {
     const version = ++request;
     const image = new Image();
-    image.src = sources[next];
+    image.src = next === 0 ? firstView : sources[next];
     try { await image.decode(); } catch { return; }
     if (version !== request) return;
     index = next;
-    cover.src = image.src;
+    coverSources.forEach((source,i) => { source.media = next === 0 ? initialMedia[i] : 'not all'; });
+    cover.src = sources[next];
     if (!reducedMotion.matches) cover.animate([{opacity:.65},{opacity:1}], {duration:420});
     buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
     schedule();
@@ -327,6 +333,17 @@ document.addEventListener('click', event => {
 quiz.querySelector('.quiz-close').onclick = () => quiz.close();
 back.onclick = () => { if (!sending && step > 0) { step--; displayStep(); } };
 quizForm.querySelectorAll('input[type=radio]').forEach(input => {input.required = true;});
+quizForm.addEventListener('keyup', event => {
+  if (event.key === ' ' && event.target.matches('.quiz-choice input:checked')) {
+    event.preventDefault();
+    event.target.click();
+  }
+});
+quizForm.addEventListener('click', event => {
+  if (event.target.matches('.quiz-choice input[type=radio]') && event.target.closest('fieldset') === quizSteps[step]) {
+    quizForm.requestSubmit(next);
+  }
+});
 quizForm.onsubmit = async event => {
   event.preventDefault();
   if (sending) return;
@@ -451,7 +468,7 @@ if (clockFace) {
 
 const specScreen = document.querySelector('.spec-screen');
 if (specScreen) {
-  const slides = [...specScreen.children];
+  const slides = [...specScreen.querySelectorAll('img')];
   const cards = [...document.querySelectorAll('.spec-list h3')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const phoneLayout = matchMedia('(max-width:750px)');
@@ -508,7 +525,12 @@ if (specScreen) {
   phoneLayout.addEventListener('change', schedule);
   motion.addEventListener('change', schedule);
   document.addEventListener('visibilitychange', schedule);
-  enableSwipe(specScreen, direction => buttons[(requested + direction + slides.length) % slides.length].click());
+  const arrows = specScreen.querySelector('.spec-arrows');
+  const move = direction => buttons[(requested + direction + slides.length) % slides.length].click();
+  arrows.firstElementChild.onclick = () => move(-1);
+  arrows.lastElementChild.onclick = () => move(1);
+  arrows.hidden = false;
+  enableSwipe(specScreen, move);
 }
 
 if (matchMedia('(min-width:801px) and (prefers-reduced-motion:no-preference)').matches) {

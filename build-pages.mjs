@@ -24,6 +24,7 @@ function render(route, html) {
     .replace('<form method="post" action="/zayavki/">', endpoint
       ? '<form method="post" action="'+endpoint.href+'">'
       : '<form method="post" action="/zayavki/" data-preview-only>')
+    .replace(/(\d+w, )\/(?!\/)/g, '$1'+base+'/')
     .replace(/(["']|&quot;)\/(?!\/)/g, '$1'+base+'/')
     .replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="pages-base" content="'+base+'">');
   writeFileSync(path.join(folder, 'index.html'), html);

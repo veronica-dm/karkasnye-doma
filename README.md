@@ -15,3 +15,7 @@
 В чистой копии ветки main выполните `npm run build:pages`. Для этого репозитория файлы сайта появятся в `.runtime/pages/karkasnye-doma/`. Опубликуйте содержимое этой папки вместе с файлом `.nojekyll` в корне ветки gh-pages. Для другого адреса проекта задайте `PAGES_BASE_PATH` перед сборкой.
 
 В статической версии доступны все шаги квиза, включая выбор способа связи. Для отправки заявок задайте PAGES_ENQUIRY_URL перед сборкой. Обработчик по HTTPS должен принимать POST в формате application/x-www-form-urlencoded, разрешать запросы с адреса сайта через CORS и возвращать успешный статус после приёма заявки. Без обработчика квиз работает в режиме просмотра.
+
+Choosing an answer advances each planning step of the enquiry dialog. Contact details and consent are completed manually before submission.
+
+The homepage portfolio uses model IDs 1, 2, 4, 9, 13 and 19. Its 960 px AVIF previews are derived from the first catalogue rendering for each model. House 3 uses the same preview format in the view switcher. House 19 also has separate full-width and portrait cover assets and a preview of the second view. When replacing these source images, regenerate their derivatives in public/atlas. Galleries use the source files.

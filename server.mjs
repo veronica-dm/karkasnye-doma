@@ -1,7 +1,7 @@
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createReadStream, mkdirSync, statSync } from 'node:fs';
+import { createReadStream, readdirSync, mkdirSync, statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { home, detail, catalog, information, form, page, articleIndex, journalArticle, privacy, consent, enquiryTopics, houses, media, url } from './views.mjs';
 
@@ -21,7 +21,7 @@ try {
  throw error;
 }
 const insert=db.prepare('INSERT INTO requests(house,topic,phone,name,message,consent,channel,messenger_contact) VALUES(?,?,?,?,?,1,?,?)');
-const assets=new Map(['/style.css','/site.js','/typography.mjs','/favicon.svg','/atlas/house-cutaway.webp','/atlas/spec-finish.webp','/atlas/bathhouse.webp','/atlas/bath-steam.webp','/atlas/bath-wash.webp','/atlas/bath-setting.webp','/atlas/bath-lounge.webp','/atlas/bath-plan.svg','/project-17.mp4','/project-12.mp4','/fonts/Inter.ttf','/fonts/OFL.txt'].map(p=>[p,path.join(root,'public',p)]));
+const assets=new Map(['/style.css','/site.js','/typography.mjs','/favicon.svg','/atlas/house-cutaway.webp','/atlas/spec-finish.webp','/atlas/bathhouse.webp','/atlas/bath-steam.webp','/atlas/bath-wash.webp','/atlas/bath-setting.webp','/atlas/bath-lounge.webp','/atlas/bath-plan.svg','/project-17.mp4','/project-12.mp4','/fonts/Inter-site.woff2','/fonts/Inter.ttf','/fonts/OFL.txt'].map(p=>[p,path.join(root,'public',p)]));
 for (const [prefix,count] of [['step',6],['review',8]]) {
  for (let i=1;i<=count;i++) {
   const file='/atlas/'+prefix+'-'+i+'.webp';
@@ -35,7 +35,10 @@ for (const slug of ['plan','karkas','uchastok']) {
  }
 }
 for(const h of houses) for(const f of h.images) assets.set(media(f),path.join(root,'Галереи домов',f));
-const types={'.mjs':'text/javascript','.svg':'image/svg+xml','.mp4':'video/mp4','.css':'text/css','.js':'text/javascript','.ttf':'font/ttf','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.png':'image/png','.txt':'text/plain'};
+for (const name of readdirSync(path.join(root,'public','atlas'))) {
+ if (name.endsWith('.avif')) assets.set('/atlas/'+name,path.join(root,'public','atlas',name));
+}
+const types={'.avif':'image/avif','.woff2':'font/woff2','.mjs':'text/javascript','.svg':'image/svg+xml','.mp4':'video/mp4','.css':'text/css','.js':'text/javascript','.ttf':'font/ttf','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.png':'image/png','.txt':'text/plain'};
 async function submit(req,res){
  const json=req.headers.accept?.includes('application/json');
  const reply=(status,message)=>{

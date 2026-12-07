@@ -36,6 +36,7 @@ test('floor and size filters intersect, empty results have recovery',async()=>{
  for(const [query,n] of [['floors=2',3],['floors=1&size=6 × 8',3],['floors=2&size=8 × 13',0],['budget=750000',4],['budget=1500000&floors=2',3]]){
   const html=await (await fetch(base+'/proekty/?'+query)).text();
   assert.equal((html.match(/<article>/g)||[]).length,n);
+  assert.ok(html.includes('<span class="result-count">Найдено: '+n+'</span>'));
   assert.ok(html.includes('Сбросить фильтры'));
  }
 });
@@ -156,7 +157,11 @@ test('home offer and shared benefits retain all four cards and a single main act
  const actions=home.match(/<div class="actions">(.*?)<\/div>/s)[1];
  assert.equal((actions.match(/class="button"/g)||[]).length,1);
  assert.match(actions,/topic=sketch/);
- assert.equal((home.split('class="portfolio"')[1].split('</section>')[0].match(/<article>/g)||[]).length,4);
+ const portfolio = home.split('class="portfolio"')[1].split('</section>')[0];
+ assert.deepEqual([...portfolio.matchAll(/class="cover" data-gallery="(\d+)"/g)].map(match=>Number(match[1])),[1,2,4,9,13,19]);
+ for (const asset of new Set([...home.matchAll(/(\/atlas\/house-[\w-]+\.avif)/g)].map(match=>match[1]))) {
+  assert.equal((await fetch(base+asset,{method:'HEAD'})).headers.get('content-type'),'image/avif');
+ }
  for(const path of ['/privacy/','/atlas/bath-plan.svg','/atlas/bathhouse.webp']) assert.equal((await fetch(base+path)).status,200);
  assert.match(actions,/topic=choose/);
  assert.equal((home.match(/class="advantages [^"]*"/g)||[]).length,2);

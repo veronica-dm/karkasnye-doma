@@ -50,7 +50,7 @@ const cookieNotice = `<aside class="cookie-notice" hidden aria-labelledby="cooki
  <div class="cookie-actions"><button type="button" data-cookie="accept">Принять</button><button type="button" class="outline" data-cookie="decline">Отклонить</button></div>
  </aside>`;
 export function page(title,body,description = descriptions[title] || title) {
- const html = `<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(description)}"><meta name="robots" content="index,follow"><title>${title==='Строительство в Москве и области'?mainTitle:esc(title)+' · '+esc(site.brand)}</title><link rel="stylesheet" href="/style.css?v=37"><script type="module" src="/site.js?v=34"></script><body><a class="skip" href="#main">К содержанию</a><header>${brand}${mainNav}<a class="headphone" href="tel:${site.tel}">${esc(site.phone)}</a>${link('/raschet/','Запросить расчёт')}<button class="menu-toggle" type="button" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></header><dialog id="mobile-menu" aria-label="Меню сайта"><div class="menu-bar">${brand}<button type="button" class="menu-close" aria-label="Закрыть меню" autofocus>×</button></div>${mainNav}<a href="tel:${site.tel}">${esc(site.phone)}</a><p>${esc(site.address)}</p>${link('/raschet/','Запросить расчёт')}</dialog><main id="main">${body}</main><footer class="site-footer"><div>${brand}<p>${esc(site.region)}</p></div><nav aria-label="Меню в подвале"><a href="/proekty/">Каталог домов</a><a href="/stroitelstvo/">Как строим</a><a href="/zhurnal/">Статьи о строительстве</a></nav><nav class="footer-docs" aria-label="Документы"><strong>Документы</strong><a href="/privacy/">Политика конфиденциальности</a><a href="/consent/">${consentTitle}</a></nav><div><a href="tel:${site.tel}">${esc(site.phone)}</a><p>${esc(site.address)}</p><a class="outline" href="/raschet/">Запросить расчёт ↗</a></div></footer>${cookieNotice}${quiz()}</body></html>`;
+ const html = `<!doctype html><html lang="ru"><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${esc(description)}"><meta name="robots" content="index,follow"><title>${title==='Строительство в Москве и области'?mainTitle:esc(title)+' · '+esc(site.brand)}</title><link rel="stylesheet" href="/style.css?v=39"><script type="module" src="/site.js?v=36"></script><body><a class="skip" href="#main">К содержанию</a><header>${brand}${mainNav}<a class="headphone" href="tel:${site.tel}">${esc(site.phone)}</a>${link('/raschet/','Запросить расчёт')}<button class="menu-toggle" type="button" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></header><dialog id="mobile-menu" aria-label="Меню сайта"><div class="menu-bar">${brand}<button type="button" class="menu-close" aria-label="Закрыть меню" autofocus>×</button></div>${mainNav}<a href="tel:${site.tel}">${esc(site.phone)}</a><p>${esc(site.address)}</p>${link('/raschet/','Запросить расчёт')}</dialog><main id="main">${body}</main><footer class="site-footer"><div>${brand}<p>${esc(site.region)}</p></div><nav aria-label="Меню в подвале"><a href="/proekty/">Каталог домов</a><a href="/stroitelstvo/">Как строим</a><a href="/zhurnal/">Статьи о строительстве</a></nav><nav class="footer-docs" aria-label="Документы"><strong>Документы</strong><a href="/privacy/">Политика конфиденциальности</a><a href="/consent/">${consentTitle}</a></nav><div><a href="tel:${site.tel}">${esc(site.phone)}</a><p>${esc(site.address)}</p><a class="outline" href="/raschet/">Запросить расчёт ↗</a></div></footer>${cookieNotice}${quiz()}</body></html>`;
  // Format text nodes in our HTML templates; keep URLs, field values and gallery data intact.
  return html.replace(/>([^<>]+)</g, (_, text) => '>' + bindWords(text) + '<');
 }
@@ -77,8 +77,12 @@ function viewer(list) {
   <div class="viewer-stage"><img alt=""><div class="preview-arrows"><button type="button" data-step="-1" aria-label="Предыдущее изображение">←</button>
    <button type="button" data-step="1" aria-label="Следующее изображение">→</button></div></div><div class="viewer-tools"><span role="status" aria-live="polite"></span><a class="viewer-project outline">Подробнее о доме ↗</a></div></dialog>`;
 }
+const featuredIds = [1,2,4,9,13,19];
+function previewSources(h, file=h.images[0], kind='preview') {
+ return `srcset="/atlas/house-${h.id}-${kind}.avif 960w, ${media(file)} 1680w"`;
+}
 function cards(list) {
- return `<div class="cards">${list.map(h=>`<article><a class="cover" data-gallery="${h.id}" href="${url(h)}"><img loading="lazy" src="${media(h.images[0])}" alt="Визуализация дома № ${h.id}"></a><div class="card-summary"><div class="card-copy"><h3><a data-gallery="${h.id}" href="${url(h)}">Дом № ${number(h.id)}</a></h3><p class="house-metrics"><span>${floor(h)}${h.area?' · '+esc(h.area)+' м²':''} · ${esc(h.size)} м</span> <b>${price(h)}</b></p></div>${link(url(h),'Подробнее','outline')}</div></article>`).join('')}</div>${viewer(list)}`;
+ return `<div class="cards">${list.map(h=>`<article><a class="cover" data-gallery="${h.id}" href="${url(h)}"><img loading="lazy" ${featuredIds.includes(h.id) ? previewSources(h)+' sizes="(max-width:720px) 100vw, 50vw"' : ''} src="${media(h.images[0])}" alt="Визуализация дома № ${h.id}"></a><div class="card-summary"><div class="card-copy"><h3><a data-gallery="${h.id}" href="${url(h)}">Дом № ${number(h.id)}</a></h3><p class="house-metrics"><span>${floor(h)}${h.area?' · '+esc(h.area)+' м²':''} · ${esc(h.size)} м</span> <b>${price(h)}</b></p></div>${link(url(h),'Подробнее','outline')}</div></article>`).join('')}</div>${viewer(list)}`;
 }
 function benefitCards(items,style='') {
  return `<div class="advantages ${style}">${items.map(([symbol,title,copy])=>
@@ -105,7 +109,7 @@ function projectPreview(h) {
  const views = ['Визуализация','Фасад','Планировка'].map(label => ({
   label, file:h.images.find(file => file.includes(label))
  })).filter(view => view.file);
- return `<figure class="project-photo" data-preview><div class="preview-stage"><img loading="lazy" src="${media(views[0].file)}" alt="Визуализация дома № ${h.id}">
+ return `<figure class="project-photo" data-preview><div class="preview-stage"><img loading="lazy" ${previewSources(h)} sizes="(max-width:650px) 100vw, 50vw" src="${media(views[0].file)}" alt="Визуализация дома № ${h.id}">
  <div class="preview-arrows" hidden><button type="button" aria-label="Предыдущий вид">←</button><button type="button" aria-label="Следующий вид">→</button></div></div>
  <figcaption class="project-switch"><span aria-live="polite">Визуализация · дом № ${h.id}</span><span class="switch-controls" hidden>${views.map(({label,file},i) =>
   `<button type="button" aria-label="${label} дома № ${h.id}" aria-pressed="${i===0}" data-src="${media(file)}" data-caption="${label} · дом № ${h.id}"></button>`
@@ -149,7 +153,7 @@ function contactMap() {
 }
 function filmSection(h,title,copy,href,action,variant) {
  return `<section class="film ${variant}">
-    <video muted playsinline preload="none" poster="${media(h.images[0])}" aria-hidden="true" data-src="/project-${h.id}.mp4"></video>
+    <img class="film-poster" loading="lazy" alt="" src="${media(h.images[0])}"><video muted playsinline preload="none" aria-hidden="true" data-src="/project-${h.id}.mp4"></video>
     <div class="film-grid" aria-hidden="true"></div>
     <div class="film-copy"><h2>${title}</h2><p>${esc(copy)}</p>${link(href,action)}</div>
     ${variant==='promo-film'
@@ -165,7 +169,7 @@ export function home(previewReviews=false) {
  const secondView = featured.images.filter(file => file.includes('Визуализация'))[1];
  return page('Строительство в Москве и области', `
   <section class="panorama">
-   <img class="panorama-photo" data-views="${esc(JSON.stringify(featured.images.filter(f=>f.includes('Визуализация')).map(media)))}" fetchpriority="high" src="${media(featured.images[0])}" alt="Визуализация дома № 19 на участке">
+   <picture class="panorama-sources"><source type="image/avif" media="(max-width:500px)" srcset="/atlas/house-19-portrait.avif"><source type="image/avif" srcset="/atlas/house-19-cover.avif"><img class="panorama-photo" data-views="${esc(JSON.stringify(featured.images.filter(f=>f.includes('Визуализация')).map(media)))}" fetchpriority="high" src="${media(featured.images[0])}" alt="Визуализация дома № 19 на участке"></picture>
    <p class="panorama-region">${esc(site.region)}</p>
    <div class="panorama-title"><h1>${esc(site.title)}</h1><p class="panorama-offer">${esc(site.heroDescription)}${site.startingPrice ? ` от ${new Intl.NumberFormat('ru-RU').format(site.startingPrice)} ₽` : ''}.</p>
     <div class="actions">${link('/raschet/?topic=choose','Рассчитать стоимость')}${link('/raschet/?topic=sketch','У меня свой эскиз','outline')}</div>
@@ -173,7 +177,7 @@ export function home(previewReviews=false) {
    </div>
    <aside class="project-note">
     <div class="project-facts"><span>${icon('layout')}${esc(featured.size)} м</span><span>${icon('foundation')}${floor(featured)} · ${esc(featured.area)} м²</span></div>
-    <img src="${media(secondView)}" alt="Второй ракурс дома № 19">${link(url(featured),'Смотреть проект','outline')}
+    <img ${previewSources(featured,secondView,'note')} sizes="(max-width:750px) 100vw, 25vw" src="${media(secondView)}" alt="Второй ракурс дома № 19">${link(url(featured),'Смотреть проект','outline')}
    </aside>
   </section>
   <div class="editorial landing">
@@ -181,7 +185,7 @@ export function home(previewReviews=false) {
     <div><p class="statement">От размеров участка до планировки комнат</p><p>Начните с габаритов дома. Посмотрите, куда выходит терраса и как связаны комнаты.</p>
     ${link('/proekty/','Подобрать проект','outline')}</div>${projectPreview(houses[2])}</div>
     ${benefitCards([
-     ['contract', 'Без предоплаты', 'Вы платите по приезде бригады и после подписания акта.'],
+     ['contract', 'Без предоплаты', 'Первый платёж вы вносите по приезде бригады на участок, второй — после подписания акта.'],
      ['delivery', 'Бесплатная доставка', 'Первые 500 км от производственной базы доставляем материалы за свой счёт.'],
      ['workshop', 'Своё производство', 'Доработаем типовой проект: обсудим расположение комнат, входа и окон до изготовления деталей.'],
      ['sketch', 'По вашему чертежу', 'Примем даже эскиз от руки. По нему подготовим проект и коммерческое предложение.']
@@ -189,7 +193,7 @@ export function home(previewReviews=false) {
    </section>
    <section class="house-spec"><div class="spec-intro"><div class="spec-copy"><h2>Что входит в проект дома</h2><p>Обсудим с вами планировку, утепление и отделку дома. Затем подготовим расчёт, чтобы вы заранее знали, какие материалы и работы входят в стоимость.</p></div><div class="spec-screen" id="spec-screen">${[
     ['step-5','Силовой каркас дома на основании'],['house-cutaway','Разрез утеплённой стены дома'],['spec-finish','Готовая внутренняя отделка'],['step-6','Готовый дом и ключи при передаче']
-   ].map(([file,alt],i)=>`<img loading="lazy" src="/atlas/${file}.webp" alt="${alt}" aria-hidden="${i!==0}" class="${i===0?'current':''}">`).join('')}</div></div>${benefitCards([
+   ].map(([file,alt],i)=>`<img loading="lazy" src="/atlas/${file}.webp" alt="${alt}" aria-hidden="${i!==0}" class="${i===0?'current':''}">`).join('')}<div class="preview-arrows spec-arrows" hidden><button type="button" aria-controls="spec-screen" aria-label="Предыдущая карточка">←</button><button type="button" aria-controls="spec-screen" aria-label="Следующая карточка">→</button></div></div></div>${benefitCards([
      ['foundation', 'Прочный каркас', 'Подберём фундамент для вашего участка. Рассчитаем каркас с учётом размеров дома и расположения окон и дверей.'],
      ['insulation', 'Тёплый дом', 'Уточним, планируете ли вы жить в доме круглый год или только летом. Это поможет нам подобрать толщину утеплителя для стен, пола и кровли.'],
      ['finish', 'Дом с отделкой', 'Поможем выбрать материалы для фасада и комнат. Выполним наружную и внутреннюю отделку — вам не придётся искать отдельную бригаду.'],
@@ -197,7 +201,7 @@ export function home(previewReviews=false) {
     ],'spec-list')}</section>
    <section class="company-figures"><h2>О нас в цифрах</h2><dl>${site.companyFigures.map(([value,label])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></section>
    <section class="portfolio"><div class="sectionhead"><h2>Типовые проекты</h2>${link('/proekty/','Все проекты','outline')}</div>
-    ${cards([houses[0],houses[7],houses[12],houses[18]])}</section>
+    ${cards(featuredIds.map(id => houses.find(h => h.id === id)))}</section>
    ${filmSection(houses[16],'Акция на строительство каркасного дома','Забронируйте скидку на строительство. Оставьте заявку сейчас, а решение о строительстве примите после расчёта.','/raschet/?topic=promo','Забронировать скидку','promo-film')}
    <section class="process"><h2>Как строим дом от эскиза до приёмки</h2>${processSteps()}</section>
    ${filmSection(houses[11],'Дом по вашему эскизу',site.description,'/raschet/?topic=sketch','Обсудить свой проект','project-film')}
@@ -221,7 +225,7 @@ export function catalog(params) {
  const budget=limits.includes(requested)?requested:0;
  const sizes=[...new Set(houses.map(h=>h.size))];
  const list=houses.filter(h=>(!floors||String(h.floors)===floors)&&(!size||h.size===size)&&(!budget||h.priceFrom<=budget));
- return page('Каталог проектов',`<section class="editorial catalogue"><div class="spread page-opening"><h1>Проекты домов</h1><span class="result-count">Найдено проектов: ${list.length}</span><p>Сравните габариты, посмотрите фасады и откройте планировку каждого этажа.</p></div><form class="filters">${picker('Этажность','floors',[['','Любая'],['1','Один этаж'],['2','Два этажа']],floors)}${picker('Габариты','size',[['','Любые'],...sizes.map(s=>[s,s+' м'])],size)}${picker('Бюджет до','budget',[['','Любая'],...limits.map(value=>[String(value),new Intl.NumberFormat('ru-RU').format(value)+' ₽'])],budget?String(budget):'')}<button>Показать дома</button>${floors||size||budget?'<a class="outline" href="/proekty/">Сбросить фильтры</a>':''}</form>${list.length?cards(list):'<h2>С такими параметрами домов пока нет</h2><a href="/raschet/?topic=sketch">Обсудить свой проект</a>'}</section>`);
+ return page('Каталог проектов',`<section class="editorial catalogue"><div class="spread page-opening"><h1>Проекты домов</h1><span class="result-count">Найдено: ${list.length}</span><p>Сравните габариты, посмотрите фасады и откройте планировку каждого этажа.</p></div><form class="filters">${picker('Этажность','floors',[['','Любая'],['1','Один этаж'],['2','Два этажа']],floors)}${picker('Габариты','size',[['','Любые'],...sizes.map(s=>[s,s+' м'])],size)}${picker('Бюджет до','budget',[['','Любая'],...limits.map(value=>[String(value),new Intl.NumberFormat('ru-RU').format(value)+' ₽'])],budget?String(budget):'')}<button>Показать дома</button>${floors||size||budget?'<a class="outline" href="/proekty/">Сбросить фильтры</a>':''}</form>${list.length?cards(list):'<h2>С такими параметрами домов пока нет</h2><a href="/raschet/?topic=sketch">Обсудить свой проект</a>'}</section>`);
 }
 export function detail(h) {
  const swipeHint = '<svg class="swipe-hint" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Можно листать пальцем" role="img"><path d="M4 5h16M7 2 4 5l3 3m10-6 3 3-3 3M10 19v-7a2 2 0 0 1 4 0v4l2-1 5 2v4l-3 5h-6l-6-7a2 2 0 0 1 3-2z"/></svg>';
